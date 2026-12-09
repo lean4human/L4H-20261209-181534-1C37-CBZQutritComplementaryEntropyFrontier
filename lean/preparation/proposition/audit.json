@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The unitary endpoint embeds with two zero Kraus operators. The printed two-Kraus family also embeds into the three-dimensional environment by zero padding.",
+      "clause": "admissible-isometry",
+      "conclusion": "Both implications use each admissible dilation. Both existence clauses explicitly require admissibility of the witness.",
+      "definitions": "Dilation has nine rows indexed by the output and environment pair and three input columns. IsIsometry is the matrix equation V†V = I₃. The entropy convention is natural log with zero contribution from zero weights via Real.negMulLog.",
+      "dependencies": "The matrix condition and type use Mathlib finite matrices and conjugate transpose. The source uses a unitary acting with the environment initialized in a pure state.",
+      "hypotheses": "Trace preservation in § II gives the isometry equation. The three environment labels can include zero Kraus matrices.",
+      "nonvacuity": "The map sending each input basis vector to itself tensored with a fixed environment basis vector gives an admissible example.",
+      "quantifiers": "The bound ranges over every complex input-to-output-and-environment isometry of these dimensions. Each attainment witness satisfies the same condition.",
+      "scope_and_credit": "The three-dimensional environment and qutrit system come from the authors’ Conjecture 1 in § V.B. The representation includes every Stinespring column of that size.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Partial traces and the row permutation apply also to lower-rank channels and to the dilations appearing at each parameter endpoint.",
+      "clause": "complementary-channels",
+      "conclusion": "The B channel traces over E and the complementary E channel traces over B. The target encodes their map entropies by applying the same definition to V and swap V.",
+      "definitions": "For fixed environment index e the entries V(b,e;i) are a Kraus matrix for the B channel. The row permutation Prod.swap exchanges b and e.",
+      "dependencies": "ArXiv v1 Eqs. (4)–(7) give the partial-trace representation and the exchange of system and environment. The target uses the vectorized Kraus entries.",
+      "hypotheses": "The two output factors both have dimension three. Exchanging them preserves the dilation domain and isometry equation.",
+      "nonvacuity": "The identity embedding with a fixed environment vector yields the identity channel and a constant pure-output complement.",
+      "quantifiers": "Each admissible dilation defines two channels on all qutrit inputs, with complementary outputs in the two tensor factors.",
+      "scope_and_credit": "This is the complementary-channel construction of the original paper. The target’s swap is the factor exchange specified by Eq. (6).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The Gram matrices can be singular, including for unitary and partial-emission examples. Real.negMulLog gives zero contribution at zero eigenvalues.",
+      "clause": "normalized-choi-entropy",
+      "conclusion": "The matrix R R† divided by three is the Choi state from Eq. (2) in input-output order. Entropy on V yields s_V and entropy on swap V yields t_V.",
+      "definitions": "The Choi matrix entries at (i,b),(j,c) are one third times the sum of V(b,e;i) conjugate(V(c,e;j)) over e. Its entropy is the sum of negative x log x over the eigenvalues.",
+      "dependencies": "Eqs. (2)–(3) define the normalized Choi state and map entropy. The frozen target uses the Mathlib Gram positivity theorem and Hermitian eigenvalues.",
+      "hypotheses": "The normalized maximally entangled vector fixes the factor 1/3 in the Choi state. For admissible V, the input columns have total squared norm three.",
+      "nonvacuity": "The isometry equation gives the normalized Gram matrix trace one, and the Gram form gives positive semidefiniteness and hence a genuine state.",
+      "quantifiers": "Each of the two channels associated to a dilation has its map entropy defined on the corresponding Choi state.",
+      "scope_and_credit": "The entropy in § II is the one entering Conjecture 1. Proposition 1 relates it to the complementary output entropy on the maximally mixed input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At a = 0 the point is (0, log 3). At a = 1/3 both profiles give H(2/3,1/3) = (log(27/4))/3, as listed in § V.B.",
+      "clause": "frontier-parameter",
+      "conclusion": "These are the two coordinates of the curve in Eq. (20), with its last weight fixed to 1/3−a by the displayed Kraus pair.",
+      "definitions": "Real.binEntropy a represents H(a,1−a). The finite ternary sum evaluates H(1/3+a,1/3,1/3−a) with the same natural logarithm.",
+      "dependencies": "Eq. (20) gives the interior formula. The nearby Kraus operators and Proposition 1 give the corrected last weight, and the preceding examples specify the endpoints.",
+      "hypotheses": "The closed interval makes each weight nonnegative. Both lists sum to one, so their Shannon entropies are well-defined under the zero convention.",
+      "nonvacuity": "The printed family is defined on this whole interval, since the two squared amplitudes are 3a and 1−3a and their sum is one.",
+      "quantifiers": "Both entropy profiles are evaluated at each real a in [0, 1/3]. The interval appears in the universal bounds and again in attainment.",
+      "scope_and_credit": "The sign correction and closed-interval interpretation follow the paper’s Kraus pair and examples and are recorded in TrureTuring issue #17038.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both endpoints and equality in the entropy threshold are included. At a = 0 the lower limit for the other coordinate is log 3.",
+      "clause": "first-lower-bound",
+      "conclusion": "The consequent g a ≤ mapEntropy (swap V) is the same weak lower bound as t_V ≥ g(a). This captures the restriction on points below the original arc.",
+      "definitions": "mapEntropy V represents s_V. mapEntropy (swap V) represents t_V. The boundary coordinates are h(a) and g(a).",
+      "dependencies": "The normalized Choi entropy and corrected profiles are defined in the frozen target. The source’s no-point-below interpretation is stated after Conjecture 1.",
+      "hypotheses": "The hypotheses are IsIsometry V, a ∈ Set.Icc 0 (1 / 3), and mapEntropy V ≤ h a in the antecedent.",
+      "nonvacuity": "The paper’s Kraus pair realizes (h(a),g(a)) at every parameter, making the antecedent realizable with equality.",
+      "quantifiers": "For every admissible V and every real a in the closed interval, the first implication applies whenever the first entropy is at most h(a).",
+      "scope_and_credit": "The first implication expresses the original arc in Czartowski, Braun and Życzkowski’s Conjecture 1. The fixed TrureTuring theorem supplies the global bound.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At a = 0 the reflected endpoint is (log 3, 0). At a = 1/3 the reflected arc and original arc meet at the stated diagonal point.",
+      "clause": "reflected-lower-bound",
+      "conclusion": "The consequent g a ≤ mapEntropy V is the lower bound s_V ≥ g(a). This expresses the reflection of the original bound across equal entropies.",
+      "definitions": "The entropy coordinates are now read in reverse order via Prod.swap. The profiles h and g retain the same definitions and signs.",
+      "dependencies": "The paper’s Eq. (6) exchanges the factors, and Conjecture 1 explicitly includes the reflection. Isometry is invariant under the row permutation.",
+      "hypotheses": "The dilation is isometric and the parameter belongs to the closed interval. The reflected antecedent is mapEntropy (swap V) ≤ h a.",
+      "nonvacuity": "Exchanging the output and environment of the first witness makes the second antecedent exact for each parameter.",
+      "quantifiers": "The same universally quantified V and a are in scope. The second implication tests the complementary entropy against h(a).",
+      "scope_and_credit": "The reflection is part of the authors’ conjecture. The upstream claim states the two implications separately, agreeing with the frozen conjunction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The unitary dilation and its complementary emission channel provide the two a = 0 points. Partial spontaneous emission supplies the a = 1/3 diagonal point.",
+      "clause": "attainment-of-both-points",
+      "conclusion": "The two existential conjuncts require coordinate equalities in the order (h,g) and (g,h), yielding exact attainment of both bounds.",
+      "definitions": "The two pairs exchange h and g. Their coordinates are mapEntropy V and the map entropy obtained by applying swap to that same V.",
+      "dependencies": "The Kraus pair under Eq. (20) and the normalized Choi entropy identify the two points. The fixed upstream result packages attainer a and its swap.",
+      "hypotheses": "The domain is the full closed interval and both witnesses must satisfy IsIsometry. The target imposes no fixed number of nonzero Kraus matrices.",
+      "nonvacuity": "The displayed Kraus matrices K₁ = diag(1,√(1−3a),1) and K₂ = √(3a)|1⟩⟨2| sum to the identity in Kᵢ†Kᵢ and produce both points via exchange.",
+      "quantifiers": "Every parameter in [0, 1/3] has an existential witness for each ordered pair. The same dilation may witness both equalities when the points coincide.",
+      "scope_and_credit": "The paper supplies the attaining family and numerical evidence for the boundary. The later upstream result proves the global bounds and exact attainment.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7208b002d48b10bb813afa301aaed6f31bbd3d05b8660056c6ef1fbe7b1d7a0a",
+  "repository": "lean4human/L4H-20261209-181534-1C37-CBZQutritComplementaryEntropyFrontier",
+  "reviewer_operation": "site-review-PBj3b9VtCPe-mFUw_ORA0YuCuKWUKskDqBCuTEnDbHY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section II supplies the isometry, normalized Choi state, map entropy, and complementary channel used in the paper. Conjecture 1 in § V.B specifies the original and reflected lower curves. The same-page Kraus pair fixes the sign of the last weight, and the listed channels give both endpoint values. The frozen target includes a bound in each direction for every admissible V and parameter together with separate exact witnesses for the ordered curve points. The strict increase of h and strict decrease of g up to their common diagonal endpoint identify the two arcs as the lower frontier in the entropy plane. Appendix E supplies numerical evidence for the same conjecture. Conjectures 2 and 3 and the explicit dimension-four formulation in Appendix F have their own coordinates.",
+  "source_digest": "336fa9cb1ceae3b4207d317db51fec4603da4c40e98d441c994e74c08916bd3b",
+  "target_id": "proposition"
+}

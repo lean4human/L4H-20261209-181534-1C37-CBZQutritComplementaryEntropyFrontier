@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The input, output, and Stinespring environment each have dimension $3$. The isometry condition is $V^\\dagger V=I_3$. All such isometries are allowed, including those yielding channels with fewer than three nonzero Kraus operators. Logarithms are natural and $0\\log 0=0$.",
+      "id": "admissible-isometry",
+      "lean_fragment": "abbrev QutritEntropyFrontier.Dilation := Matrix (Fin 3 × Fin 3) (Fin 3) ℂ\n\ndef QutritEntropyFrontier.IsIsometry (V : QutritEntropyFrontier.Dilation) : Prop :=\n  V.conjTranspose * V = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the channel $\\Phi_V(X)=\\operatorname{Tr}_E(VXV^\\dagger)$ and its complement $\\widetilde\\Phi_V(X)=\\operatorname{Tr}_B(VXV^\\dagger)$.",
+      "id": "complementary-channels",
+      "lean_fragment": "def QutritEntropyFrontier.swap (V : QutritEntropyFrontier.Dilation) :\n    QutritEntropyFrontier.Dilation :=\n  V.submatrix Prod.swap id\n\n/-- The columns are the vectorized Kraus operators in (input, output) order. -/\ndef QutritEntropyFrontier.choiFactor (V : QutritEntropyFrontier.Dilation) :\n    Matrix (Fin 3 × Fin 3) (Fin 3) ℂ :=\n  fun p e => V (p.2, e) p.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a channel $\\Psi$ on a qutrit, its map entropy $S_{\\mathrm{map}}(\\Psi)$ is the von Neumann entropy of $(\\operatorname{id}\\otimes\\Psi)(|\\Omega\\rangle\\langle\\Omega|)$, where $|\\Omega\\rangle=3^{-1/2}\\sum_{i=1}^3 |i\\rangle\\otimes|i\\rangle$. Write $s_V=S_{\\mathrm{map}}(\\Phi_V)$ and $t_V=S_{\\mathrm{map}}(\\widetilde\\Phi_V)$.",
+      "id": "normalized-choi-entropy",
+      "lean_fragment": "noncomputable def QutritEntropyFrontier.choiState (V : QutritEntropyFrontier.Dilation) :\n    Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  let R := QutritEntropyFrontier.choiFactor V\n  (1 / 3 : ℝ) • (R * R.conjTranspose)\n\ntheorem QutritEntropyFrontier.choiHermitian (V : QutritEntropyFrontier.Dilation) :\n    (QutritEntropyFrontier.choiState V).IsHermitian :=\n  ((Matrix.posSemidef_self_mul_conjTranspose (QutritEntropyFrontier.choiFactor V)).smul\n    (by norm_num : (0 : ℝ) ≤ 1 / 3)).isHermitian\n\n/-- The von Neumann entropy of the normalized Choi matrix, in nats. -/\nnoncomputable def QutritEntropyFrontier.mapEntropy (V : QutritEntropyFrontier.Dilation) : ℝ :=\n  ∑ i, Real.negMulLog ((QutritEntropyFrontier.choiHermitian V).eigenvalues i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $a\\in[0,1/3]$, set $h(a)=H(a,1-a)$ and $g(a)=H(1/3+a,1/3,1/3-a)$, where $H(p_1,\\dots,p_k)=-\\sum_{i=1}^k p_i\\log p_i$.",
+      "id": "frontier-parameter",
+      "lean_fragment": "noncomputable def QutritEntropyFrontier.h (a : ℝ) : ℝ :=\n  Real.binEntropy a\n\nnoncomputable def QutritEntropyFrontier.g (a : ℝ) : ℝ :=\n  ∑ i : Fin 3, Real.negMulLog ((![1 / 3 + a, 1 / 3, 1 / 3 - a] : Fin 3 → ℝ) i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every such isometry $V$ and every $a\\in[0,1/3]$,\n$$\ns_V\\le h(a)\\ \\Longrightarrow\\ t_V\\ge g(a),\n\\qquad\nt_V\\le h(a)\\ \\Longrightarrow\\ s_V\\ge g(a).\n$$",
+      "id": "first-lower-bound",
+      "lean_fragment": "(∀ V : Dilation, IsIsometry V →\n    ∀ a : ℝ, a ∈ Set.Icc 0 (1 / 3 : ℝ) →\n      (mapEntropy V ≤ h a → g a ≤ mapEntropy (swap V)) ∧\n      (mapEntropy (swap V) ≤ h a → g a ≤ mapEntropy V)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every such isometry $V$ and every $a\\in[0,1/3]$,\n$$\ns_V\\le h(a)\\ \\Longrightarrow\\ t_V\\ge g(a),\n\\qquad\nt_V\\le h(a)\\ \\Longrightarrow\\ s_V\\ge g(a).\n$$",
+      "id": "reflected-lower-bound",
+      "lean_fragment": "(mapEntropy (swap V) ≤ h a → g a ≤ mapEntropy V)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove also that for every such $a$ both pairs $(h(a),g(a))$ and $(g(a),h(a))$ are attained by admissible isometries.",
+      "id": "attainment-of-both-points",
+      "lean_fragment": "  (∀ a : ℝ, a ∈ Set.Icc 0 (1 / 3 : ℝ) →\n    (∃ V : Dilation, IsIsometry V ∧ mapEntropy V = h a ∧ mapEntropy (swap V) = g a) ∧\n    (∃ V : Dilation, IsIsometry V ∧ mapEntropy V = g a ∧ mapEntropy (swap V) = h a))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0e9d2949a2ef178d70a2b3105adcc239e3893648",
+  "reading": {
+    "en": {
+      "contribution": "The target states both sharp lower bounds for all admissible dilations and the exact attainment of the curve and its diagonal reflection at every parameter. The Kraus pair below Eq. (20) fixes the last probability and the listed boundary examples justify the closed interval.",
+      "credit": "Jakub Czartowski, Daniel Braun and Karol Życzkowski posed Conjecture 1 and supplied the attaining Kraus family in arXiv:1908.03492v1, p. 5. The later formal proof is TrureTuring’s QutritComplementaryEntropyFrontier.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+      "motivation": "For three-level quantum channels with a three-dimensional environment, the pair of map entropies describes the trade-off between the principal system and its environment. The lower frontier gives the smallest possible complementary entropy at each fixed channel map entropy.",
+      "statement": "Let $V\\colon\\mathbb C^3\\to\\mathbb C^3_B\\otimes\\mathbb C^3_E$ be a Stinespring isometry. Define the channel $\\Phi_V(X)=\\operatorname{Tr}_E(VXV^\\dagger)$ and its complement $\\widetilde\\Phi_V(X)=\\operatorname{Tr}_B(VXV^\\dagger)$. For a channel $\\Psi$ on a qutrit, its map entropy $S_{\\mathrm{map}}(\\Psi)$ is the von Neumann entropy of $(\\operatorname{id}\\otimes\\Psi)(|\\Omega\\rangle\\langle\\Omega|)$, where $|\\Omega\\rangle=3^{-1/2}\\sum_{i=1}^3 |i\\rangle\\otimes|i\\rangle$. Write $s_V=S_{\\mathrm{map}}(\\Phi_V)$ and $t_V=S_{\\mathrm{map}}(\\widetilde\\Phi_V)$. Let $A_3$ be the set of pairs $(s_V,t_V)$ over all such $V$.\n\nFor $a\\in[0,1/3]$, set $h(a)=H(a,1-a)$ and $g(a)=H(1/3+a,1/3,1/3-a)$, where $H(p_1,\\dots,p_k)=-\\sum_{i=1}^k p_i\\log p_i$. The conjectured lower frontier consists of $(h(a),g(a))$ and its reflection $(g(a),h(a))$. Prove that for every such isometry $V$ and every $a\\in[0,1/3]$,\n$$\ns_V\\le h(a)\\ \\Longrightarrow\\ t_V\\ge g(a),\n\\qquad\nt_V\\le h(a)\\ \\Longrightarrow\\ s_V\\ge g(a).\n$$\nProve also that for every such $a$ both pairs $(h(a),g(a))$ and $(g(a),h(a))$ are attained by admissible isometries.\n\nIn arXiv v1, Eq. (20) prints $a-1/3$ where the displayed Kraus operators give $1/3-a$. The two endpoints of the parameter interval are included using the boundary points described on the same page.",
+      "title": "Czartowski–Braun–Życzkowski Conjecture 1 on the complementary map-entropy frontier for qutrits"
+    },
+    "zh": {
+      "contribution": "目标对所有合乎条件的等距映射陈述两个方向的尖锐下界，并要求闭区间中每个参数的曲线点和反射点均能达到。式 (20) 的末项符号由同页 Kraus 算符确定，端点取自同页列出的边界点。",
+      "credit": "Jakub Czartowski、Daniel Braun 和 Karol Życzkowski 在 arXiv:1908.03492v1 第 5 页提出猜想 1，并给出取等的 Kraus 算符族。完整形式化证明归于 TrureTuring 的固定声明 QutritComplementaryEntropyFrontier.result，提交为 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5。",
+      "motivation": "三能级量子信道及其互补信道的映射熵刻画系统与三维环境之间的熵权衡。下边界给定了信道映射熵固定时互补信道映射熵的精确最小值。",
+      "statement": "设 $V\\colon\\mathbb C^3\\to\\mathbb C^3_B\\otimes\\mathbb C^3_E$ 为 Stinespring 等距映射。定义信道 $\\Phi_V(X)=\\operatorname{Tr}_E(VXV^\\dagger)$，其互补信道为 $\\widetilde\\Phi_V(X)=\\operatorname{Tr}_B(VXV^\\dagger)$。三能级信道 $\\Psi$ 的映射熵 $S_{\\mathrm{map}}(\\Psi)$ 是归一化 Choi 态 $(\\operatorname{id}\\otimes\\Psi)(|\\Omega\\rangle\\langle\\Omega|)$ 的冯诺依曼熵，其中 $|\\Omega\\rangle=3^{-1/2}\\sum_{i=1}^3 |i\\rangle\\otimes|i\\rangle$。记 $s_V=S_{\\mathrm{map}}(\\Phi_V)$、$t_V=S_{\\mathrm{map}}(\\widetilde\\Phi_V)$。 记 $A_3$ 为所有这样的 $V$ 所给出的熵对 $(s_V,t_V)$ 的集合。\n\n对 $a\\in[0,1/3]$，设 $h(a)=H(a,1-a)$、$g(a)=H(1/3+a,1/3,1/3-a)$，其中 $H(p_1,\\dots,p_k)=-\\sum_{i=1}^k p_i\\log p_i$。猜想的下边界由 $(h(a),g(a))$ 及其关于对角线的反射 $(g(a),h(a))$ 组成。证明对任意这样的 $V$ 和每个 $a\\in[0,1/3]$，都有\n$$\ns_V\\le h(a)\\ \\Longrightarrow\\ t_V\\ge g(a),\n\\qquad\nt_V\\le h(a)\\ \\Longrightarrow\\ s_V\\ge g(a).\n$$\n并证明对每个这样的 $a$，都存在合乎条件的等距映射分别实现 $(h(a),g(a))$ 与 $(g(a),h(a))$。\n\narXiv v1 的式 (20) 将 $1/3-a$ 误印为 $a-1/3$。这里按原文同页列出的 Kraus 算符修正，并纳入同页描述的参数区间两个端点。",
+      "title": "Czartowski–Braun–Życzkowski 猜想 1：三能级量子互补信道的映射熵下边界"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-181534-1C37-CBZQutritComplementaryEntropyFrontier",
+  "review_scope": {
+    "boundary_cases": "The paper gives the unitary and emission points (0, log 3) and (log 3, 0), and the partial spontaneous emission point at a = 1/3 on the diagonal. The continuous convention at zero makes both endpoint formulas meaningful.",
+    "correspondence": {
+      "conclusion": "The first entropy at most h(a) forces the second to be at least g(a), and exchanging the roles yields the reflected bound. Existence of admissible dilations attaining both ordered pairs at every parameter makes the bounds sharp.",
+      "correspondence": "The proposed clause anchors cover the dilation domain, complementary channel, map entropy, corrected coordinate functions, both universal implications, and both attainment witnesses. The stored English and Chinese fields give the same formulas in the frozen mathematical interpretation.",
+      "definitions": "The frozen matrix dilation groups output and environment in its row index and uses input columns. The Kraus reshaping and scale of 1/3 produce the normalized Choi state of Eq. (2). The eigenvalue sum gives Eq. (3), and row-factor exchange implements the complement of Eqs. (5)–(7).",
+      "hypotheses": "The input, output and environment all have dimension three. The isometry equation is V†V = I₃, which permits padding with zero Kraus operators. The real parameter is in the closed interval from zero to one third.",
+      "reviewer": "site-review-PBj3b9VtCPe-mFUw_ORA0YuCuKWUKskDqBCuTEnDbHY",
+      "scope": "This audit covers Conjecture 1 for the qutrit system and qutrit environment of § V.B. Conjectures 2 and 3 and the explicit dimension-four specialization address separate claims.",
+      "source_statement": "ArXiv:1908.03492v1, § V.B, p. 5, Conjecture 1 and Eq. (20), assert the lower boundary of A₃ for qutrit channels with a qutrit environment and include its diagonal reflection. The paragraph at the start of p. 6 explains the numerical search for points below the curve."
+    },
+    "dependencies": "Definitions and explanatory evidence come from §§ II–III and V.B of arXiv v1. The frozen target uses Mathlib. The proof citation is separately pinned to TrureTuring QutritComplementaryEntropyFrontier.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "domains": "The dilation is a complex 9 by 3 matrix indexed by (output, environment) and input. The profiles are real-valued, with nonnegative probability weights and natural logarithms at admissible parameters.",
+    "nonvacuity": "The identity embedding is an admissible dilation. The displayed Kraus pair, padded to a three-dimensional environment, gives (h(a),g(a)) for every allowed a and interchanging the factors gives the reflected witness.",
+    "preparer": "site-publication-0e9d2949a2ef178d70a2b3105adcc239e3893648",
+    "reviewer": "site-review-PBj3b9VtCPe-mFUw_ORA0YuCuKWUKskDqBCuTEnDbHY",
+    "source_sha256": "336fa9cb1ceae3b4207d317db51fec4603da4c40e98d441c994e74c08916bd3b",
+    "target_digest": "1edd5bf2df006bee087da2226657d4c8af6d6aba4a3c22021e003194bd34adcb"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jakub Czartowski",
+      "Daniel Braun",
+      "Karol Życzkowski"
+    ],
+    "locator": "arXiv:1908.03492v1, p. 5, § V.B, Conjecture 1 and Eq. (20). The Kraus pair directly below gives the corrected sign. The four boundary points earlier in § V.B include the two parameter endpoints and their reflections.",
+    "path": "README.md",
+    "prior_credit": "The three authors formulated Conjecture 1 and supplied the boundary family in arXiv v1. TrureTuring later proved the corrected formula, in both directions with exact attainment, in D5.S3.Quantum.Information.QutritComplementaryEntropyFrontier.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "revision": "0e9d2949a2ef178d70a2b3105adcc239e3893648",
+    "sha256": "336fa9cb1ceae3b4207d317db51fec4603da4c40e98d441c994e74c08916bd3b"
+  },
+  "source_digest": "336fa9cb1ceae3b4207d317db51fec4603da4c40e98d441c994e74c08916bd3b",
+  "sources": {
+    "README.md": {
+      "sha256": "336fa9cb1ceae3b4207d317db51fec4603da4c40e98d441c994e74c08916bd3b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder Matrix\n\n/-- The input, output, and environment all have dimension three. Rows are indexed by\n(output, environment) and columns by input. -/\nabbrev QutritEntropyFrontier.Dilation := Matrix (Fin 3 × Fin 3) (Fin 3) ℂ\n\ndef QutritEntropyFrontier.IsIsometry (V : QutritEntropyFrontier.Dilation) : Prop :=\n  V.conjTranspose * V = 1\n\n/-- Exchanging the output and environment gives the complementary channel. -/\ndef QutritEntropyFrontier.swap (V : QutritEntropyFrontier.Dilation) :\n    QutritEntropyFrontier.Dilation :=\n  V.submatrix Prod.swap id\n\n/-- The columns are the vectorized Kraus operators in (input, output) order. -/\ndef QutritEntropyFrontier.choiFactor (V : QutritEntropyFrontier.Dilation) :\n    Matrix (Fin 3 × Fin 3) (Fin 3) ℂ :=\n  fun p e => V (p.2, e) p.1\n\n/-- The trace-one Choi matrix for an isometric dilation. -/\nnoncomputable def QutritEntropyFrontier.choiState (V : QutritEntropyFrontier.Dilation) :\n    Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  let R := QutritEntropyFrontier.choiFactor V\n  (1 / 3 : ℝ) • (R * R.conjTranspose)\n\ntheorem QutritEntropyFrontier.choiHermitian (V : QutritEntropyFrontier.Dilation) :\n    (QutritEntropyFrontier.choiState V).IsHermitian :=\n  ((Matrix.posSemidef_self_mul_conjTranspose (QutritEntropyFrontier.choiFactor V)).smul\n    (by norm_num : (0 : ℝ) ≤ 1 / 3)).isHermitian\n\n/-- The von Neumann entropy of the normalized Choi matrix, in nats. -/\nnoncomputable def QutritEntropyFrontier.mapEntropy (V : QutritEntropyFrontier.Dilation) : ℝ :=\n  ∑ i, Real.negMulLog ((QutritEntropyFrontier.choiHermitian V).eigenvalues i)\n\nnoncomputable def QutritEntropyFrontier.h (a : ℝ) : ℝ :=\n  Real.binEntropy a\n\nnoncomputable def QutritEntropyFrontier.g (a : ℝ) : ℝ :=\n  ∑ i : Fin 3, Real.negMulLog ((![1 / 3 + a, 1 / 3, 1 / 3 - a] : Fin 3 → ℝ) i)\n\nopen QutritEntropyFrontier\n\n/-- Conjecture 1, with the sign corrected in Eq. (20) and with the endpoints\ndescribed in the source. Both lower bounds are sharp at every parameter. -/\ndef wishpool_target_prop : Prop :=\n  (∀ V : Dilation, IsIsometry V →\n    ∀ a : ℝ, a ∈ Set.Icc 0 (1 / 3 : ℝ) →\n      (mapEntropy V ≤ h a → g a ≤ mapEntropy (swap V)) ∧\n      (mapEntropy (swap V) ≤ h a → g a ≤ mapEntropy V)) ∧\n  (∀ a : ℝ, a ∈ Set.Icc 0 (1 / 3 : ℝ) →\n    (∃ V : Dilation, IsIsometry V ∧ mapEntropy V = h a ∧ mapEntropy (swap V) = g a) ∧\n    (∃ V : Dilation, IsIsometry V ∧ mapEntropy V = g a ∧ mapEntropy (swap V) = h a))\n",
+    "state": "preparing",
+    "target_digest": "1edd5bf2df006bee087da2226657d4c8af6d6aba4a3c22021e003194bd34adcb"
+  },
+  "target_id": "proposition"
+}
